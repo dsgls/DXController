@@ -205,6 +205,25 @@ function RegisterNavControllers()
     // entry (cf. the ConWindowActive / ConWindowActive2 pair above).
     RegisterNav(Class'DeusEx.ATMWindow',               Class'NetworkTerminalNavController');
 
+    // The game's multiplayer screens (bugs.md ENG.73). The main menu's
+    // Multiplayer entry is a MenuUIMenuWindow like MenuMain — its
+    // winButtons[] driven by MenuMainNavController. The Join browser is
+    // built by hand (a server list, Host / Join / Refresh, an address
+    // field, three filter checkboxes) — JoinGameNavController. The Host
+    // screens and Player Setup use the choices[] pattern —
+    // OptionsNavController's walk, with HostGameNavController's
+    // begin-host action bar and PlayerSetupNavController's name field.
+    // FindNavIndex is exact-class-match, so each concrete screen needs
+    // its own line; the bases MenuScreenJoinGame and MenuScreenHostGame
+    // are never pushed (the menu and the Join screens' Host buttons push
+    // the concrete subclasses).
+    RegisterNav(Class'DeusEx.MenuMPMain',             Class'MenuMainNavController');
+    RegisterNav(Class'DeusEx.MenuScreenJoinInternet', Class'JoinGameNavController');
+    RegisterNav(Class'DeusEx.MenuScreenJoinLan',      Class'JoinGameNavController');
+    RegisterNav(Class'DeusEx.MenuScreenHostNet',      Class'HostGameNavController');
+    RegisterNav(Class'DeusEx.MenuScreenHostLan',      Class'HostGameNavController');
+    RegisterNav(Class'DeusEx.MenuScreenPlayerSetup',  Class'PlayerSetupNavController');
+
     // Omitted: MenuScreenRGB          — tab-based, complex color picker controls.
 }
 
