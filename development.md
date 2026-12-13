@@ -672,6 +672,22 @@ one `RegisterNav(Class'DeusEx.X', Class'XNavController')` line in
 `MenuScreenAutoSave` is a standard options page registered to
 `OptionsNavController`, like the other `MenuScreen*` options screens.
 
+The multiplayer screens: `MenuMPMain` is a `MenuUIMenuWindow` driven by
+`MenuMainNavController`. The Join browsers (`MenuScreenJoinInternet`,
+`MenuScreenJoinLan`) are built by hand -- a server list, Host / Join /
+Refresh, the address field, three filter checkboxes -- and get
+`JoinGameNavController`: a list region and a column region, Y opening the
+on-screen keyboard on the address, X refreshing. The Host screens
+(`MenuScreenHostNet`, `MenuScreenHostLan`) are the choices[] pattern;
+`HostGameNavController` extends `OptionsNavController` only to enter the
+action bar at the `BEGINHOST` button by key. `MenuScreenPlayerSetup`
+creates its choices out of visual order (Class and Team first, at the
+bottom) and has a name field among them: `PlayerSetupNavController`
+sorts the collected choices by position and gives the field the stop
+above them. The abstract bases `MenuScreenJoinGame` and
+`MenuScreenHostGame` are never pushed, so only the concrete classes are
+registered.
+
 ### Window-stack observation: use engine events, never polling
 
 Attach/detach is driven by `ControllerRootWindow.DescendantAdded(Window)`
@@ -703,6 +719,11 @@ attaches, so the first `InitFocus()` finds an empty screen.
 Contract:
 - `InitFocus()` may be called many times before the screen is fully
   built. Make it idempotent.
+- The first call comes from `Attach`, inside `DescendantAdded`, before
+  the screen's own `InitWindow` has built its children: a controller
+  whose screen builds its widgets by hand (the Join browser, Player
+  Setup) must return with nothing focused while they are `None`, and
+  let the Tick retry find them.
 - Grid/menu controllers that set `focused` to a real `Window` get
   `bFocusInitDone` set for free (by `Attach` and the Tick retry).
 - List/scroll controllers keep `focused == None` by design (rows aren't
